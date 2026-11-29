@@ -840,7 +840,8 @@
     document.addEventListener("keydown", function(e){
       if (e.key==="Escape" && overlayRoot.innerHTML){ closeTop(); }
     });
-    var closeTop = function(){ clearOverlay(); if (scrollLockCount>0){ scrollLockCount=0; document.body.style.overflow=""; } };
+    var afterCloseHook = null;
+    var closeTop = function(){ clearOverlay(); if (scrollLockCount>0){ scrollLockCount=0; document.body.style.overflow=""; } if (afterCloseHook){ var h = afterCloseHook; afterCloseHook = null; h(); } };
 
     /* ── 店铺详情 ── */
     var FACILITY_NOTE = {
@@ -1311,6 +1312,15 @@
         btn.addEventListener("click", function(){ pkVote(btn.getAttribute("data-side")); });
       });
     }
+    /* ── 每日首次进站：关掉开屏广告后弹一次人气 PK ── */
+    function maybeShowDailyPk(){
+      try{
+        var key = 'qsj-pk-daily-' + localDateStr(new Date());
+        if (localStorage.getItem(key)) return;
+        localStorage.setItem(key, '1');
+        openPk();
+      }catch(e){ /* 存储不可用时不弹 */ }
+    }
     function openPk(){
       pkState = { pair: pkPickPair(), votes: [0, 0], picked: null, done: false };
       renderPk();
@@ -1474,6 +1484,7 @@
         + '<button type="button" class="ad-enter" data-close>进入美食街 ›</button>'
         + '</div></div></div>';
       lockScroll(true);
+      afterCloseHook = maybeShowDailyPk;
       overlayRoot.querySelectorAll("[data-close]").forEach(function(b){ b.addEventListener("click", closeTop); });
     }
 
