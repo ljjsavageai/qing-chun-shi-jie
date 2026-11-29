@@ -250,6 +250,9 @@
       .detail-sec{margin-top:1rem}
       .detail-sec h3{font-size:1rem;font-weight:600;margin:0 0 .5rem}
       .detail-sec+.detail-sec{margin-top:1.25rem}
+      .qr-slot{margin-top:1.25rem}
+      .qr-slot img{display:block;width:12rem;max-width:70%;border-radius:.75rem;outline:1px solid var(--border)}
+      .qr-empty{width:12rem;max-width:70%;aspect-ratio:1;border:1px dashed var(--border);border-radius:.75rem}
       .placeholder{display:flex;align-items:center;justify-content:center;border-radius:.75rem;border:2px dashed #c3d2c0;
         background:#f7faf3;padding:2rem .75rem;font-size:.875rem;color:#7b8b7c;text-align:center}
       .placeholder.tall{padding:3.5rem .75rem}
@@ -302,6 +305,8 @@
       .ad-head .k{font-size:.75rem;font-weight:600;letter-spacing:.1em;color:var(--accent)}
       .ad-poster-btn{display:block;width:100%;margin-top:.75rem;cursor:zoom-in;min-height:0}
       .ad-poster-btn img{width:100%;border-radius:.75rem}
+      .ad-poster{margin:.75rem auto 0;max-width:16rem}
+      .ad-poster img{display:block;width:100%;border-radius:.75rem;outline:1px solid var(--border)}
       .ad-hint{margin:.75rem 0 0;text-align:center;font-size:.875rem;color:var(--dim)}
       .ad-call{margin:.75rem 0 0;font-size:.9375rem;line-height:1.7}
       .ad-qr{margin:.875rem auto 0;max-width:13.5rem}
@@ -852,7 +857,9 @@
         dish: "changsha-choudoufu-dish.webp",
         dishAlt: "长沙臭豆腐招牌菜：黑臭豆腐，黑色豆腐块浇红辣椒酱，配香菜",
         menu: [["小份臭豆腐（6块）", "6元"], ["大份臭豆腐（10块）", "10元"]],
-        menuNote: "黑白两款，可以双拼"
+        menuNote: "黑白两款，可以双拼",
+        qr: "e190-qr.webp",
+        qrAlt: "湘当香长沙臭豆腐下单二维码：微信扫码下单，凭号取餐"
       }
     };
     function openDetail(slot){
@@ -889,9 +896,13 @@
         var dish = (media && media.dish)
           ? '<img class="sign-img" loading="lazy" src="'+media.dish+'" alt="'+esc(media.dishAlt)+'" />'
           : '<div class="placeholder tall">'+tip+'</div>';
+        var qr = (media && media.qr)
+          ? '<img class="qr-img" loading="lazy" src="'+media.qr+'" alt="'+esc(media.qrAlt||"店铺二维码")+'" />'
+          : '<div class="qr-empty"></div>';
         detail = '<div class="detail-sec"><h3>招牌</h3>'+sign+'</div>'
           + '<div class="detail-sec"><h3>菜单</h3>'+menu+'</div>'
-          + '<div class="detail-sec"><h3>特色菜</h3>'+dish+'</div>';
+          + '<div class="detail-sec"><h3>特色菜</h3>'+dish+'</div>'
+          + '<div class="qr-slot">'+qr+'</div>';
       }
       overlayRoot.innerHTML =
         '<div class="overlay" role="dialog" aria-modal="true" aria-label="铺位 '+slot.code+' 详情">'
@@ -1448,20 +1459,16 @@
     }
     function openWishlist(){ renderWishlist(); }
 
-    /* ═══════════ 开屏征集广告（每天只弹一次）：征集店铺招牌照片 ═══════════ */
+    /* ═══════════ 开屏广告（每次打开都弹） ═══════════ */
     function showPosterAd(){
-      var today = localDateStr(new Date());
-      var seenKey = 'qsj-ad2-' + today;
-      if (localStorage.getItem(seenKey)) return;
-      localStorage.setItem(seenKey, '1');
       overlayRoot.innerHTML =
-        '<div class="overlay" role="dialog" aria-modal="true" aria-label="青春食街：帮忙补店铺照片">'
+        '<div class="overlay" role="dialog" aria-modal="true" aria-label="青春食街">'
         + '<button type="button" class="backdrop" data-close aria-label="关闭"></button>'
         + '<div class="center-wrap"><div class="ad-card">'
         + '<div class="ad-head"><span class="k">青春食街</span><button type="button" class="close-x" data-close aria-label="关闭">×</button></div>'
-        + '<p class="ad-call">这条街有 237 家店，不少店的招牌照片和菜单还是空的。如果你有最喜欢的店，路过时随手拍一张招牌发给我，扫下面的二维码加我微信就行。你的一张照片，就能让这家店被更多同学看到。</p>'
-        + '<div class="ad-qr"><img src="my-qr.jpg" alt="我的微信二维码：扫码加微信，把喜欢的店铺招牌照片发给我" /></div>'
-        + '<p class="ad-hint">长按保存二维码，扫码加微信</p>'
+        + '<p class="ad-call">功能还在完善，欢迎同学帮忙宣传，小编正在努力开发中。</p>'
+        + '<div class="ad-poster"><img src="poster.jpg" alt="青春食街海报：民师院 × 崇幼美食街，一条街，吃遍上百家！扫码开吃" /></div>'
+        + '<p class="ad-hint">长按保存海报，扫码开吃</p>'
         + '<button type="button" class="ad-enter" data-close>进入美食街 ›</button>'
         + '</div></div></div>';
       lockScroll(true);
