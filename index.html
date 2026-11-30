@@ -220,6 +220,10 @@
       .like-btn:disabled{cursor:default}
       .pk-toggle{display:flex;align-items:center;border-radius:999px;padding:.25rem .875rem;font-size:.875rem;font-weight:500;min-height:2.25rem}
       .pk-card{position:relative;max-height:92dvh;width:100%;max-width:28rem;overflow-y:auto;border-radius:1rem;background:var(--surface);padding:1rem;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+      .pk-card.pk-closing{animation:pk-collapse .45s ease-in forwards}
+      @keyframes pk-collapse{0%{transform:scale(1) translateY(0);opacity:1}100%{transform:scale(.55) translateY(-32vh);opacity:0}}
+      .pk-toggle.pk-pulse{animation:pk-pulse .6s ease-out}
+      @keyframes pk-pulse{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
       .pk-sub{margin:.25rem 0 0;font-size:.875rem;color:var(--dim);text-align:center}
       .pk-row{display:flex;gap:.5rem;align-items:stretch;margin-top:.875rem}
       .pk-shop{flex:1;min-width:0;border-radius:.75rem;border:1px solid var(--border);background:var(--bg);padding:.75rem .5rem;cursor:pointer;text-align:center}
@@ -1312,27 +1316,50 @@
         btn.addEventListener("click", function(){ pkVote(btn.getAttribute("data-side")); });
       });
     }
-    /* ── 每日首次进站：关掉开屏广告后弹一次人气 PK ── */
+    /* ── 每次进站：关掉开屏广告后弹一次人气 PK ── */
     function maybeShowDailyPk(){
-      try{
-        var key = 'qsj-pk-daily-' + localDateStr(new Date());
-        if (localStorage.getItem(key)) return;
-        localStorage.setItem(key, '1');
-        openPk();
-      }catch(e){ /* 存储不可用时不弹 */ }
+      try{ openPk({auto:true}); }catch(e){}
     }
-    function openPk(){
+    var pkAutoTimer = null;
+    function pkVotedTodayKey(){ return 'qsj-pk-voted-' + localDateStr(new Date()); }
+    function pkVotedToday(){
+      try{ return !!localStorage.getItem(pkVotedTodayKey()); }catch(e){ return false; }
+    }
+    function pkAutoClose(){
+      var card = overlayRoot.querySelector('.pk-card');
+      if (!card) return;
+      card.classList.add('pk-closing');
+      setTimeout(function(){
+        closeTop();
+        var btn = document.getElementById('pkToggle');
+        if (btn){
+          btn.classList.remove('pk-pulse');
+          void btn.offsetWidth;
+          btn.classList.add('pk-pulse');
+          setTimeout(function(){ btn.classList.remove('pk-pulse'); }, 700);
+        }
+      }, 450);
+    }
+    function openPk(opts){
+      opts = opts || {};
+      if (pkAutoTimer){ clearTimeout(pkAutoTimer); pkAutoTimer = null; }
       pkState = { pair: pkPickPair(), votes: [0, 0], picked: null, done: false };
       renderPk();
       var a = pkState.pair[0], b = pkState.pair[1];
       countFetch('qingchun-shijie-pk-' + a.code, false).then(function(v){
-        if (pkState.done || !pkState.pair || pkState.pair[0] !== a) return;
+        if (pkState.picked !== null || !pkState.pair || pkState.pair[0] !== a) return;
         pkState.votes[0] = (v===null?0:v); renderPk();
       });
       countFetch('qingchun-shijie-pk-' + b.code, false).then(function(v){
-        if (pkState.done || !pkState.pair || pkState.pair[1] !== b) return;
+        if (pkState.picked !== null || !pkState.pair || pkState.pair[1] !== b) return;
         pkState.votes[1] = (v===null?0:v); renderPk();
       });
+      if (opts.auto && pkVotedToday()){
+        /* 今天已投过：只显示一下结果，2 秒后自动收起到顶部 */
+        pkState.done = true;
+        renderPk();
+        pkAutoTimer = setTimeout(pkAutoClose, 2000);
+      }
     }
     function pkVote(side){
       if (pkState.done) return;
@@ -1343,6 +1370,7 @@
       pkState.picked = side;
       if (localStorage.getItem(key)){ renderPk(); return; }
       localStorage.setItem(key, '1');
+      try{ localStorage.setItem(pkVotedTodayKey(), '1'); }catch(e){}
       countFetch('qingchun-shijie-pk-' + slot.code, true).then(function(v){
         if (!pkState.pair || pkState.pair[idx] !== slot) return;
         pkState.votes[idx] = (v===null ? pkState.votes[idx]+1 : v);
