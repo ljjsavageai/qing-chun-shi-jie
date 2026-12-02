@@ -77,22 +77,24 @@
         -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
         border-bottom:1px solid var(--line);box-shadow:0 6px 18px -10px rgba(170,110,60,.35)}
       .wrap{max-width:48rem;margin:0 auto;padding-left:1rem;padding-right:1rem}
-      .head-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding-top:.7rem;padding-bottom:.55rem}
-      .brand{display:flex;gap:.55rem;align-items:center;min-width:0}
+      .head-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding-top:.55rem;padding-bottom:.45rem}
+      .brand{flex:1;display:flex;gap:.55rem;align-items:center;min-width:0}
+        .brand>div{min-width:0}
+        .brand h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .logo-mark{width:36px;height:36px;border-radius:11px;flex:none;
         background:linear-gradient(140deg,#3ed97e,#1f9d57);
         display:flex;align-items:center;justify-content:center;
         box-shadow:0 6px 12px -4px rgba(31,157,87,.55)}
       h1{font-size:1.3rem;line-height:1.2;font-weight:900;letter-spacing:.01em;margin:0;color:var(--ink)}
-      .addr{margin:.15rem 0 0;font-size:.68rem;color:var(--ink-soft)}
+      .addr{margin:.15rem 0 0;font-size:.68rem;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .qr-pair{display:flex;gap:.5rem;flex-shrink:0}
       .qr-btn{display:flex;flex-direction:column;align-items:center;gap:.25rem;min-height:0}
-      .qr-thumb{width:3.25rem;height:3.25rem;border-radius:12px;overflow:hidden;border:1.5px solid var(--line2);box-shadow:0 4px 8px -3px rgba(150,100,60,.25);background:#fff;display:flex}
+      .qr-thumb{width:2.5rem;height:2.5rem;border-radius:10px;overflow:hidden;border:1.5px solid var(--line2);box-shadow:0 4px 8px -3px rgba(150,100,60,.25);background:#fff;display:flex}
       .qr-thumb img{width:100%;height:100%;object-fit:cover}
       .qr-btn span{font-size:.625rem;color:var(--ink-soft);font-weight:600}
 
       /* ── Dice / PK / 清单 buttons ───────────────────────── */
-      .dice-toggle-row{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem;padding-bottom:.6rem}
+      .dice-toggle-row{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem;padding-bottom:.45rem}
       .dice-toggle{display:flex;align-items:center;gap:.5rem;border-radius:999px;padding:.3rem .9rem .3rem .35rem;
         font-size:.85rem;font-weight:800;min-height:2.4rem;color:#fff;
         background:linear-gradient(140deg,#ffb03a,#ff7f2a);box-shadow:0 8px 14px -6px rgba(255,127,42,.6)}
@@ -159,7 +161,7 @@
       /* ── Search bar ─────────────────────────────────────── */
       .search-bar{display:flex;width:100%;align-items:center;gap:.5rem;border-radius:999px;background:var(--search-bg);
         padding:.65rem 1.05rem;text-align:left;box-shadow:0 5px 10px -5px rgba(150,100,60,.22);border:1.5px solid var(--line);
-        margin-bottom:.85rem;min-height:2.75rem}
+        margin-bottom:.6rem;min-height:2.5rem}
       .search-bar span{font-size:.8rem;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
       .search-bar svg{flex-shrink:0;color:#c9a27a}
 
@@ -433,9 +435,10 @@
       .back-top.show{display:flex}
 /* ── 1.0 专属功能补丁（08 彩色分类风适配，测试版没有这些功能）── */
 :root{--dim:#6f6a7a;--text:#2b2733;--bg:#fffdfa;--border:#f3e7d8;--px:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;--pxname:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;--glow:#ffc800;--glow-soft:rgba(255,180,0,.7)}
-.head-collapse-btn{flex-shrink:0;border-radius:999px;padding:.375rem .8rem;font-family:var(--px);font-size:.75rem;font-weight:700;color:var(--text);background:#fff;border:1.5px solid var(--border);box-shadow:0 2px 8px rgba(43,39,51,.08);min-height:2rem;align-self:flex-start;cursor:pointer}
+.head-collapse-btn{flex-shrink:0;border-radius:999px;padding:.375rem .8rem;font-family:var(--px);font-size:.75rem;font-weight:700;color:var(--text);background:#fff;border:1.5px solid var(--border);box-shadow:0 2px 8px rgba(43,39,51,.08);min-height:2rem;align-self:center;cursor:pointer}
 .head-collapse-btn:active{transform:translateY(1px)}
-.head-collapsed-bar{display:none;align-items:center;justify-content:space-between;padding:.5rem 0}
+.head-collapsed-bar{display:none;align-items:center;justify-content:space-between;padding:.6rem 0}
+        #headExpandBtn{background:linear-gradient(140deg,#ffb03a,#ff7f2a);color:#fff;border-color:transparent;box-shadow:0 6px 12px -4px rgba(255,127,42,.55)}
 .head-collapsed-bar .mini-title{font-family:var(--pxname);font-size:1rem;font-weight:900;color:var(--text)}
 header.head-collapsed .head-row,header.head-collapsed .dice-toggle-row,header.head-collapsed #dicePanelSlot,header.head-collapsed .search-bar{display:none}
 header.head-collapsed .head-collapsed-bar{display:flex}
@@ -463,7 +466,8 @@ header.head-collapsed .head-collapsed-bar{display:flex}
           <h1>青春食街</h1>
             <p class="addr">广西崇左市江州区佛子路23号</p>
           </div>
-          <div class="qr-pair">
+        </div>
+        <div class="qr-pair">
             <button type="button" class="qr-btn" id="qrMineBtn" aria-label="点开我的二维码大图：补充店铺信息？反馈问题？请联系">
               <span class="qr-thumb"><img src="my-qr.jpg" alt="我的二维码" /></span>
               <span>我的二维码</span>
@@ -474,8 +478,8 @@ header.head-collapsed .head-collapsed-bar{display:flex}
             </button>
           </div>
           <button type="button" class="head-collapse-btn" id="headCollapseBtn" aria-label="收起顶部，只看店铺">收起 ▲</button>
-        </div>
-        <div class="dice-toggle-row">
+      </div>
+      <div class="dice-toggle-row">
           <button type="button" class="dice-toggle" id="diceToggle" aria-expanded="false" aria-label="展开骰子：不知道今天吃什么，摇一摇决定">
             <span class="mini-die dice-bounce" id="miniDie" aria-hidden="true"><i></i><span></span><i></i><span></span><i></i><span></span><i></i><span></span><i></i></span>
             <span id="diceToggleLabel">摇骰子选吃的</span>
