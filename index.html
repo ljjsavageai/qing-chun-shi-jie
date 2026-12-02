@@ -1282,11 +1282,11 @@ header.head-collapsed .head-collapsed-bar{display:flex}
         + (slot.kind==="shop" ? '<div class="like-row"><button type="button" class="wish-btn" id="wishBtn">＋ 想吃</button><span class="note">收进我的清单，只存在你这台手机里</span></div>' : '')
         + '</section></div></div>';
       lockScroll(true);
+      overlayRoot.querySelectorAll("[data-close]").forEach(function(b){ b.addEventListener("click", closeTop); });
       recordShopView(slot);
       loadShopLikes(slot);
       loadShopPkVotes(slot);
       setupWishBtn(slot);
-      overlayRoot.querySelectorAll("[data-close]").forEach(function(b){ b.addEventListener("click", closeTop); });
     }
 
     /* ── 二维码大图 ── */
@@ -1553,9 +1553,10 @@ header.head-collapsed .head-collapsed-bar{display:flex}
       var run = function(){
       var today = localDateStr(new Date());
       var seenKey = 'qsj-counted-' + today;
-      var seen = localStorage.getItem(seenKey);
+      var seen = null;
+      try { seen = localStorage.getItem(seenKey); } catch(e){}
       var hit = !seen;
-      if (hit) localStorage.setItem(seenKey, '1');
+      if (hit) { try { localStorage.setItem(seenKey, '1'); } catch(e){} }
       var ym = today.slice(0, 7);
       var totalP = countFetch('qingchun-shijie-total', hit);
       var todayP = countFetch('qingchun-shijie-day-' + today, hit);
@@ -1572,8 +1573,8 @@ header.head-collapsed .head-collapsed-bar{display:flex}
       var today = localDateStr(new Date());
       var key = 'qingchun-shijie-shop-' + slot.code;
       var seenKey = 'qsj-shop-' + slot.code + '-' + today;
-      var hit = !localStorage.getItem(seenKey);
-      if (hit) localStorage.setItem(seenKey, '1');
+      var hit = true;
+      try { hit = !localStorage.getItem(seenKey); if (hit) localStorage.setItem(seenKey, '1'); } catch(e){}
       countFetch(key, hit).then(function(v){
         var el = document.getElementById('shopViewCount');
         if (el) el.textContent = '本店浏览量：' + (v===null ? '–' : v) + '（每台设备每天只记 1 次）';
@@ -1586,7 +1587,8 @@ header.head-collapsed .head-collapsed-bar{display:flex}
       var today = localDateStr(new Date());
       var key = 'qingchun-shijie-like-' + slot.code;
       var likedKey = 'qsj-like-' + slot.code + '-' + today;
-      var liked = !!localStorage.getItem(likedKey);
+      var liked = false;
+      try { liked = !!localStorage.getItem(likedKey); } catch(e){}
       countFetch(key, false).then(function(v){
         var el = document.getElementById('shopLikeCount');
         if (el) el.textContent = '点赞：' + (v===null ? '0' : v);
@@ -1594,8 +1596,8 @@ header.head-collapsed .head-collapsed-bar{display:flex}
         if (!btn) return;
         if (liked){ btn.textContent = '👍 已点赞'; btn.classList.add('liked'); btn.disabled = true; return; }
         btn.addEventListener('click', function(){
+          try { localStorage.setItem(likedKey, '1'); } catch(e){ return; }
           btn.disabled = true;
-          localStorage.setItem(likedKey, '1');
           countFetch(key, true).then(function(nv){
             var el2 = document.getElementById('shopLikeCount');
             if (el2) el2.textContent = '点赞：' + (nv===null ? '0' : nv);
@@ -1726,8 +1728,10 @@ header.head-collapsed .head-collapsed-bar{display:flex}
       var key = pkVotedKey(slot.code);
       pkState.done = true;
       pkState.picked = side;
-      if (localStorage.getItem(key)){ renderPk(); return; }
-      localStorage.setItem(key, '1');
+      var alreadyVoted = false;
+      try { alreadyVoted = !!localStorage.getItem(key); } catch(e){}
+      if (alreadyVoted){ renderPk(); return; }
+      try { localStorage.setItem(key, '1'); } catch(e){}
       try{ localStorage.setItem(pkVotedTodayKey(), '1'); }catch(e){}
       countFetch('qingchun-shijie-pk-' + slot.code, true).then(function(v){
         if (!pkState.pair || pkState.pair[idx] !== slot) return;
