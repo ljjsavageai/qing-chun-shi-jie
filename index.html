@@ -677,15 +677,6 @@
       return 1;
     }
     function pxHeight(s){ if (s.kind==="fence") return 32; return heightUnits(s)*STD_H; }
-    function heightDesc(s){
-      if (s.kind==="gate") return "高度为 4 个标准标签";
-      if (s.kind==="fence") return "分隔栅栏";
-      var u = heightUnits(s);
-      if (u===0.5) return "小标签，高度为标准的一半";
-      if (u===2) return "大标签，高度为标准的两倍";
-      if (u===3) return "大广场，高度为 3 个标准标签";
-      return "标准标签高度";
-    }
     function cumulativeTops(list){
       var tops=[], y=0;
       list.forEach(function(s){ tops.push(y); y += pxHeight(s)+GAP; });
@@ -1062,8 +1053,7 @@
       var sideList = slot.side==="west" ? SLOTS.filter(function(s){return s.side==="west";}) : eastSlots;
       var idx = sideList.indexOf(slot);
       var meta = "铺位 "+slot.code+" · "+(slot.side==="west"?"西侧":"东侧")+" · "
-        + (slot.plazaExtra ? "在 W99 广场边，与云南食野（W100）同排，店门朝向广场 · " : "从北往南第 "+(idx+1)+" 个 · ")
-        + heightDesc(slot);
+        + (slot.plazaExtra ? "在 W99 广场边，与云南食野（W100）同排，店门朝向广场" : "从北往南第 "+(idx+1)+" 个");
       var note = "";
       if (slot.kind==="empty") note = '<p class="note">空铺位 — 店名、照片、菜单、营业时间、营业状态、评价标签待后续填入</p>';
       else if (slot.kind!=="shop") note = '<p class="note">'+(isBigPlaza(slot) ? "广场空地，不是店铺；广场边同排从左到右开着糯叽叽星球、土家鲜肉饼、云南食野，店门都朝向广场" : (FACILITY_NOTE[slot.kind]||""))+'</p>';
