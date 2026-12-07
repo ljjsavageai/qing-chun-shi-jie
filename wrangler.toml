@@ -1,0 +1,8 @@
+name = "qing-chun-shi-jie"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "qing-chun-shi-jie"
+database_id = "ebe1a601-576d-457d-b5e4-4465a8454004"
